@@ -39,3 +39,8 @@
 - The standalone Network Graph uses bounded read-only `shell_network_nodes` / `shell_network_edges` reads and a client-only React Flow canvas; source dates and raw relation labels are preserved, with no scoring or ownership verification implied — why: saved relationships must remain inspectable without becoming confirmed findings.
 - New company/decree reads use `investigation-references.server.ts` through the linked Neon connector and `reference-neon.server.ts` — why: one bounded read-only source feeds case UI, operator references, and both Josiah paths without duplicating evidence.
 - Reference rows stay separate from machine leads, violation totals, scores and investigator memory; company matches require exact FAA title-owner names, and decree allegations expose aircraft-mention provenance — why: historical ownership, monitoring activity and unsupported legal claims must not become confirmed findings automatically.
+
+## Military board and set-aside records
+
+- The Military & Tactical board reads `aircraft_profiles` only, and labels each row with its identification basis from `src/lib/military.ts` (address block, profile flag, tactical role) — why: military identity is a stored fact to display, never a score, lead or reason to clear or condemn an aircraft.
+- Set-Aside Records reads the archived violation-label tables through a fixed allowlist in `src/lib/set-aside.server.ts` and never writes them back — why: set-aside labels must stay visible for human review without re-entering violation totals, scores or case files.

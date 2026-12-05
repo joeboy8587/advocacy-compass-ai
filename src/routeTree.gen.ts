@@ -19,12 +19,14 @@ import { Route as DoctrineRouteImport } from './routes/doctrine'
 import { Route as IntelRouteImport } from './routes/intel'
 import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as MilitaryRouteImport } from './routes/military'
 import { Route as NarrativeRouteImport } from './routes/narrative'
 import { Route as NetworkRouteImport } from './routes/network'
 import { Route as OperatorsRouteImport } from './routes/operators'
 import { Route as PatternsRouteImport } from './routes/patterns'
 import { Route as RegulationsRouteImport } from './routes/regulations'
 import { Route as ScreenshotsRouteImport } from './routes/screenshots'
+import { Route as SetAsideRouteImport } from './routes/set-aside'
 import { Route as SpoofingRouteImport } from './routes/spoofing'
 import { Route as VaultRouteImport } from './routes/vault'
 import { Route as ViolationsRouteImport } from './routes/violations'
@@ -85,6 +87,11 @@ const MapRoute = MapRouteImport.update({
   path: '/map',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MilitaryRoute = MilitaryRouteImport.update({
+  id: '/military',
+  path: '/military',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NarrativeRoute = NarrativeRouteImport.update({
   id: '/narrative',
   path: '/narrative',
@@ -113,6 +120,11 @@ const RegulationsRoute = RegulationsRouteImport.update({
 const ScreenshotsRoute = ScreenshotsRouteImport.update({
   id: '/screenshots',
   path: '/screenshots',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetAsideRoute = SetAsideRouteImport.update({
+  id: '/set-aside',
+  path: '/set-aside',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SpoofingRoute = SpoofingRouteImport.update({
@@ -172,12 +184,14 @@ export interface FileRoutesByFullPath {
   '/intel': typeof IntelRoute
   '/leads': typeof LeadsRoute
   '/map': typeof MapRoute
+  '/military': typeof MilitaryRoute
   '/narrative': typeof NarrativeRoute
   '/network': typeof NetworkRoute
   '/operators': typeof OperatorsRoute
   '/patterns': typeof PatternsRoute
   '/regulations': typeof RegulationsRoute
   '/screenshots': typeof ScreenshotsRoute
+  '/set-aside': typeof SetAsideRoute
   '/spoofing': typeof SpoofingRoute
   '/vault': typeof VaultRoute
   '/violations': typeof ViolationsRoute
@@ -199,12 +213,14 @@ export interface FileRoutesByTo {
   '/intel': typeof IntelRoute
   '/leads': typeof LeadsRoute
   '/map': typeof MapRoute
+  '/military': typeof MilitaryRoute
   '/narrative': typeof NarrativeRoute
   '/network': typeof NetworkRoute
   '/operators': typeof OperatorsRoute
   '/patterns': typeof PatternsRoute
   '/regulations': typeof RegulationsRoute
   '/screenshots': typeof ScreenshotsRoute
+  '/set-aside': typeof SetAsideRoute
   '/spoofing': typeof SpoofingRoute
   '/vault': typeof VaultRoute
   '/violations': typeof ViolationsRoute
@@ -227,12 +243,14 @@ export interface FileRoutesById {
   '/intel': typeof IntelRoute
   '/leads': typeof LeadsRoute
   '/map': typeof MapRoute
+  '/military': typeof MilitaryRoute
   '/narrative': typeof NarrativeRoute
   '/network': typeof NetworkRoute
   '/operators': typeof OperatorsRoute
   '/patterns': typeof PatternsRoute
   '/regulations': typeof RegulationsRoute
   '/screenshots': typeof ScreenshotsRoute
+  '/set-aside': typeof SetAsideRoute
   '/spoofing': typeof SpoofingRoute
   '/vault': typeof VaultRoute
   '/violations': typeof ViolationsRoute
@@ -256,12 +274,14 @@ export interface FileRouteTypes {
     | '/intel'
     | '/leads'
     | '/map'
+    | '/military'
     | '/narrative'
     | '/network'
     | '/operators'
     | '/patterns'
     | '/regulations'
     | '/screenshots'
+    | '/set-aside'
     | '/spoofing'
     | '/vault'
     | '/violations'
@@ -283,12 +303,14 @@ export interface FileRouteTypes {
     | '/intel'
     | '/leads'
     | '/map'
+    | '/military'
     | '/narrative'
     | '/network'
     | '/operators'
     | '/patterns'
     | '/regulations'
     | '/screenshots'
+    | '/set-aside'
     | '/spoofing'
     | '/vault'
     | '/violations'
@@ -310,12 +332,14 @@ export interface FileRouteTypes {
     | '/intel'
     | '/leads'
     | '/map'
+    | '/military'
     | '/narrative'
     | '/network'
     | '/operators'
     | '/patterns'
     | '/regulations'
     | '/screenshots'
+    | '/set-aside'
     | '/spoofing'
     | '/vault'
     | '/violations'
@@ -338,12 +362,14 @@ export interface RootRouteChildren {
   IntelRoute: typeof IntelRoute
   LeadsRoute: typeof LeadsRoute
   MapRoute: typeof MapRoute
+  MilitaryRoute: typeof MilitaryRoute
   NarrativeRoute: typeof NarrativeRoute
   NetworkRoute: typeof NetworkRoute
   OperatorsRoute: typeof OperatorsRoute
   PatternsRoute: typeof PatternsRoute
   RegulationsRoute: typeof RegulationsRoute
   ScreenshotsRoute: typeof ScreenshotsRoute
+  SetAsideRoute: typeof SetAsideRoute
   SpoofingRoute: typeof SpoofingRoute
   VaultRoute: typeof VaultRoute
   ViolationsRoute: typeof ViolationsRoute
@@ -425,6 +451,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/military': {
+      id: '/military'
+      path: '/military'
+      fullPath: '/military'
+      preLoaderRoute: typeof MilitaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/narrative': {
       id: '/narrative'
       path: '/narrative'
@@ -465,6 +498,13 @@ declare module '@tanstack/react-router' {
       path: '/screenshots'
       fullPath: '/screenshots'
       preLoaderRoute: typeof ScreenshotsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/set-aside': {
+      id: '/set-aside'
+      path: '/set-aside'
+      fullPath: '/set-aside'
+      preLoaderRoute: typeof SetAsideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/spoofing': {
@@ -556,12 +596,14 @@ const rootRouteChildren: RootRouteChildren = {
   IntelRoute: IntelRoute,
   LeadsRoute: LeadsRoute,
   MapRoute: MapRoute,
+  MilitaryRoute: MilitaryRoute,
   NarrativeRoute: NarrativeRoute,
   NetworkRoute: NetworkRoute,
   OperatorsRoute: OperatorsRoute,
   PatternsRoute: PatternsRoute,
   RegulationsRoute: RegulationsRoute,
   ScreenshotsRoute: ScreenshotsRoute,
+  SetAsideRoute: SetAsideRoute,
   SpoofingRoute: SpoofingRoute,
   VaultRoute: VaultRoute,
   ViolationsRoute: ViolationsRoute,

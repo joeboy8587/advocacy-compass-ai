@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Activity, AlertTriangle, FolderOpen, Radio, Brain, Shield, Radar, Gavel, Users, BookOpen, ShieldAlert, Network, Library, Camera, Newspaper, Sparkles, Boxes, GitBranch, Globe2, Archive } from "lucide-react";
+import { Activity, AlertTriangle, FolderOpen, Radio, Brain, Shield, Radar, Gavel, Users, BookOpen, ShieldAlert, Network, Library, Camera, Newspaper, Sparkles, Boxes, GitBranch, Globe2, Archive, Plane, ArchiveRestore } from "lucide-react";
 import type { ReactNode } from "react";
 
 const nav = [
@@ -8,11 +8,13 @@ const nav = [
   { to: "/network", label: "Network Graph", icon: Network },
   { to: "/narrative", label: "Daily Narrative", icon: Newspaper },
   { to: "/alerts", label: "Live Alerts", icon: AlertTriangle },
+  { to: "/military", label: "Military & Tactical", icon: Plane },
   { to: "/spoofing", label: "Spoofing", icon: ShieldAlert },
   { to: "/coordination", label: "Coordination", icon: Network },
   { to: "/patterns", label: "Tactical Patterns", icon: GitBranch },
   { to: "/clusters", label: "Behaviour Clusters", icon: Boxes },
   { to: "/violations", label: "FAA Violations", icon: Gavel },
+  { to: "/set-aside", label: "Set-Aside Records", icon: ArchiveRestore },
   { to: "/leads", label: "ML Leads", icon: Sparkles },
   { to: "/cases", label: "Cases", icon: FolderOpen },
   { to: "/detections", label: "Detections", icon: Radio },

@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+const expect = (actual: unknown) => ({
+  toBe: (expected: unknown) => assert.equal(actual, expected),
+  toEqual: (expected: unknown) => assert.deepEqual(actual, expected),
+});
 import { inDodAddressBlock, militaryBases } from "./military";
 
 describe("military identification basis", () => {

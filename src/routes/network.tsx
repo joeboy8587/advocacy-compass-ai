@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Network, Loader2, Download, Search, X, RefreshCw } from 'lucide-react';
 import { getStoredNetwork, syncNetworkNow } from '@/lib/network-graph.functions';
-import { filterNetwork } from '@/lib/network-graph';
+import { buildNetworkExport, filterNetwork } from '@/lib/network-graph';
 import { Button } from '@/components/ui/button';
 import { LoadErrorPanel } from '@/components/LoadErrorPanel';
 
@@ -46,19 +46,32 @@ function NetworkPage() {
   const latest = data.edges.map(e => e.recordedAt).filter((d): d is string => Boolean(d)).sort().at(-1);
   const label = (id: string) => data.nodes.find(n => n.id === id)?.label ?? `Unresolved entry (${id})`;
   const pickNode = (id: string) => { setSelected(id); setEdgeId(null); };
-  const exportGraph = () => { const blob = new Blob([JSON.stringify({ source: 'shell_network_nodes / shell_network_edges', ...graph }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'watchtower-network.json'; a.click(); URL.revokeObjectURL(url); };
+  const exportGraph = (scope: 'loaded' | 'shown') => {
+    const payload = buildNetworkExport(data, scope, search, relation);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = scope === 'loaded' ? 'watchtower-network.json' : 'watchtower-network-shown.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  };
   return <div className="p-4 md:p-6 space-y-4">
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div><h1 className="text-2xl text-primary flex items-center gap-2"><Network /> Network Graph</h1><p className="text-xs text-muted-foreground mt-2">{data.nodes.length} recorded entries · {data.edges.length} connections · Last recorded {latest ? new Date(latest).toLocaleDateString() : 'unknown'}</p></div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[11px] text-muted-foreground flex items-center gap-1"><span className={`size-2 rounded-full ${syncing ? 'bg-accent animate-pulse' : 'bg-primary'}`} />Auto-sync on · {syncing ? 'scanning radar…' : lastSync ? `${lastSync.msg} · ${new Date(lastSync.at).toLocaleTimeString()}` : 'starting'}</span>
         <Button variant="outline" size="sm" disabled={syncing} onClick={() => void runSync()}><RefreshCw className={syncing ? 'animate-spin' : ''} /> Sync now</Button>
-        <Button variant="outline" size="sm" onClick={exportGraph}><Download /> Export</Button>
+        <Button variant="outline" size="sm" onClick={() => exportGraph('loaded')}><Download /> Export network</Button>
+        {(search || relation) && <Button variant="outline" size="sm" onClick={() => exportGraph('shown')}><Download /> Export shown</Button>}
       </div>
     </header>
     <p className="text-xs text-muted-foreground border-l-2 border-primary pl-3">New aircraft are added automatically every 5 minutes when their FAA owner matches a company on this graph and our radar has seen them in the last 7 days. A connection does not establish surveillance or wrongdoing; ownership and airframe neither clear nor condemn an aircraft.</p>
     {unreviewed > 0 && <p className="text-xs text-accent">{unreviewed} entries were added automatically and are marked "unreviewed" for the later human review.</p>}
     {data.truncated && <p className="text-xs text-primary">Display limited to 500 entries and 1,000 connections.</p>}
+    <p className="text-[11px] text-muted-foreground">JSON exports include entries, connections, both endpoint names, relationship labels, stored weights, source dates and supporting details. Export network includes all loaded records; Export shown follows your filters. Display limits are noted in the file.</p>
     <div className="flex flex-wrap gap-3 items-center">
       <label className="flex items-center gap-2 border border-border bg-input px-3 py-2 flex-1 min-w-48"><Search className="size-4 text-muted-foreground" /><input aria-label="Search network" value={search} onChange={e => { setSearch(e.target.value); setSelected(null); setEdgeId(null); }} placeholder="Aircraft or company…" className="bg-transparent outline-none text-xs w-full" /></label>
       <select aria-label="Relationship filter" value={relation} onChange={e => setRelation(e.target.value)} className="bg-input border border-border p-2 text-xs max-w-full"><option value="">All relationships</option>{[...new Set(data.edges.map(e => e.relation))].sort().map(r => <option key={r} value={r}>{r.replace(/_/g, ' ').toLowerCase()}</option>)}</select>

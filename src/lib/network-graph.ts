@@ -2,6 +2,32 @@ export type NetworkNode = { id: string; label: string; kind: string; metadata: R
 export type NetworkEdge = { id: string; source: string; target: string; relation: string; weight: number | null; metadata: Record<string, string>; recordedAt: string | null };
 export type StoredNetwork = { nodes: NetworkNode[]; edges: NetworkEdge[]; truncated: boolean };
 
+/** Export loaded records without silently applying the display filters. */
+export function buildNetworkExport(graph: StoredNetwork, scope: 'loaded' | 'shown', search = '', relation = '', exportedAt = new Date().toISOString()) {
+  const records = scope === 'shown' ? filterNetwork(graph, search, relation) : graph;
+  const nodesById = new Map(graph.nodes.map(node => [node.id, node]));
+  return {
+    schemaVersion: 1,
+    source: 'shell_network_nodes / shell_network_edges',
+    exportedAt,
+    scope,
+    filters: scope === 'shown' ? { search, relation } : { search: '', relation: '' },
+    counts: { nodes: records.nodes.length, edges: records.edges.length },
+    loadedCounts: { nodes: graph.nodes.length, edges: graph.edges.length },
+    truncated: graph.truncated,
+    notice: graph.truncated ? 'Only loaded records are included; the display limits may omit stored records.' : 'Includes the loaded network records.',
+    interpretation: 'Recorded relationships are investigation threads, not proof of surveillance or wrongdoing. Stored weights are not confidence percentages; human review is required before external release.',
+    nodes: records.nodes,
+    edges: records.edges.map(edge => ({
+      ...edge,
+      sourceLabel: nodesById.get(edge.source)?.label ?? null,
+      sourceKind: nodesById.get(edge.source)?.kind ?? null,
+      targetLabel: nodesById.get(edge.target)?.label ?? null,
+      targetKind: nodesById.get(edge.target)?.kind ?? null,
+    })),
+  };
+}
+
 export function filterNetwork(graph: StoredNetwork, search: string, relation: string) {
   const edges = graph.edges.filter(e => !relation || e.relation === relation);
   const term = search.trim().toLowerCase();

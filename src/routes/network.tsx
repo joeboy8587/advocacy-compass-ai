@@ -39,6 +39,8 @@ function NetworkPage() {
   };
   useEffect(() => { void runSync(); const t = setInterval(() => void runSync(), 300_000); return () => clearInterval(t); }, []);
   const unreviewed = data.nodes.filter(n => n.metadata.review_status === 'UNREVIEWED').length;
+  const registryChecked = data.nodes.filter(n => n.metadata.identity_source).length;
+  const identityCorrected = data.nodes.filter(n => n.metadata.previous_graph_label).length;
   const graph = useMemo(() => filterNetwork(data, search, relation), [data, search, relation]);
   const node = data.nodes.find(n => n.id === selected);
   const edge = data.edges.find(e => e.id === edgeId);
@@ -70,8 +72,9 @@ function NetworkPage() {
     </header>
     <p className="text-xs text-muted-foreground border-l-2 border-primary pl-3">New aircraft are added automatically every 5 minutes when their FAA owner matches a company on this graph and our radar has seen them in the last 7 days. A connection does not establish surveillance or wrongdoing; ownership and airframe neither clear nor condemn an aircraft.</p>
     {unreviewed > 0 && <p className="text-xs text-accent">{unreviewed} entries were added automatically and are marked "unreviewed" for the later human review.</p>}
-    {data.truncated && <p className="text-xs text-primary">Display limited to 500 entries and 1,000 connections.</p>}
-    <p className="text-[11px] text-muted-foreground">JSON exports include entries, connections, both endpoint names, relationship labels, stored weights, source dates and supporting details. Export network includes all loaded records; Export shown follows your filters. Display limits are noted in the file.</p>
+    {data.truncated && <p className="text-xs text-primary">Display limited to 5,000 entries and 10,000 connections.</p>}
+    {registryChecked > 0 && <p className="text-xs text-primary">{registryChecked} aircraft checked against the current FAA registry · {identityCorrected} labels aligned. Original labels and models remain in each record for review; stored relationships are unchanged.</p>}
+    <p className="text-[11px] text-muted-foreground">JSON exports include entries, connections, both endpoint names, relationship labels, stored weights, source dates and supporting details. FAA identity checks and previous labels are included. Export network includes all loaded records; Export shown follows your filters.</p>
     <div className="flex flex-wrap gap-3 items-center">
       <label className="flex items-center gap-2 border border-border bg-input px-3 py-2 flex-1 min-w-48"><Search className="size-4 text-muted-foreground" /><input aria-label="Search network" value={search} onChange={e => { setSearch(e.target.value); setSelected(null); setEdgeId(null); }} placeholder="Aircraft or company…" className="bg-transparent outline-none text-xs w-full" /></label>
       <select aria-label="Relationship filter" value={relation} onChange={e => setRelation(e.target.value)} className="bg-input border border-border p-2 text-xs max-w-full"><option value="">All relationships</option>{[...new Set(data.edges.map(e => e.relation))].sort().map(r => <option key={r} value={r}>{r.replace(/_/g, ' ').toLowerCase()}</option>)}</select>

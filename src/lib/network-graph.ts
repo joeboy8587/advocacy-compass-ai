@@ -8,7 +8,8 @@ export function buildNetworkExport(graph: StoredNetwork, scope: 'loaded' | 'show
   const nodesById = new Map(graph.nodes.map(node => [node.id, node]));
   return {
     schemaVersion: 1,
-    source: 'shell_network_nodes / shell_network_edges',
+    source: 'shell_network_nodes / shell_network_edges; aircraft identities checked against current FAA registry',
+    identityNotice: 'Aircraft labels and FAA identity fields reflect the current registry read. Any previous graph label or model is retained in metadata; stored relationships are unchanged and are not independently verified.',
     exportedAt,
     scope,
     filters: scope === 'shown' ? { search, relation } : { search: '', relation: '' },

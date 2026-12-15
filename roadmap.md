@@ -1,3 +1,6 @@
+- [ ] Verify whether AB Prop transfer aircraft have stored ownership connections or notes only.
+- [ ] Reconcile the KCSI 1105 vs 1150 Douglas St address records.
+- [ ] Audit N528AM and other aircraft identity/type discrepancies across registry, profiles and sightings.
 - [ ] Restore Josiah answers when providers emit JSON commands; verify a real Snark chat reply.
 
 - [x] Verify antenna vs feed timezone (both UTC, correct)

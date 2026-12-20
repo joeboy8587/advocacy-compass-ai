@@ -25,6 +25,7 @@ import { LegalActionPanel } from "@/components/LegalActionPanel";
 import { InvestigationMemory } from "@/components/InvestigationMemory";
 import { InvestigationReferences } from "@/components/InvestigationReferences";
 import { CaseFactorReview } from "@/components/CaseFactorReview";
+import { visibleNotes, withReviewBlock } from "@/lib/case-review";
 import { Button } from "@/components/ui/button";
 
 import { sha256Hex, extractText } from "@/lib/file-extract";
@@ -952,14 +953,14 @@ function TriageTab({
   caseId: string;
   onSaved: () => void;
 }) {
-  const [notes, setNotes] = useState(c.reviewer_notes ?? "");
+  const [notes, setNotes] = useState(visibleNotes(c.reviewer_notes));
   const [publicSummary, setPublicSummary] = useState(c.public_summary ?? "");
   const [dismissReason, setDismissReason] = useState(c.dismissed_reason ?? "");
   const [reviewer, setReviewer] = useState(c.reviewed_by ?? "admin");
   const [savedAt, setSavedAt] = useState<string | null>(null);
 
   useEffect(() => {
-    setNotes(c.reviewer_notes ?? "");
+    setNotes(visibleNotes(c.reviewer_notes));
     setPublicSummary(c.public_summary ?? "");
     setDismissReason(c.dismissed_reason ?? "");
     setReviewer(c.reviewed_by ?? "admin");
@@ -976,7 +977,7 @@ function TriageTab({
   const saveAll = () =>
     mutate.mutate({
       id: caseId,
-      reviewer_notes: notes,
+      reviewer_notes: withReviewBlock(notes, c.reviewer_notes),
       public_summary: publicSummary,
       dismissed_reason: dismissReason || null,
       reviewed_by: reviewer,
@@ -986,7 +987,7 @@ function TriageTab({
     mutate.mutate({
       id: caseId,
       status,
-      reviewer_notes: notes,
+      reviewer_notes: withReviewBlock(notes, c.reviewer_notes),
       reviewed_by: reviewer,
       ...(status === "DISMISSED" ? { dismissed_reason: dismissReason || "Not actionable" } : {}),
       ...(status === "PUBLISHED" ? { is_published: true, public_summary: publicSummary } : {}),
@@ -1058,7 +1059,7 @@ function TriageTab({
       <div className="pt-3 border-t border-border text-xs space-y-2">
         <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Reviewer Log</div>
         <Row k="Reviewed by" v={c.reviewed_by ?? "—"} />
-        <Row k="Reviewer notes" v={c.reviewer_notes ?? "—"} />
+        <Row k="Reviewer notes" v={visibleNotes(c.reviewer_notes) || "—"} />
         {c.dismissed_reason && <Row k="Dismissed reason" v={c.dismissed_reason} />}
         {c.is_published && <Row k="Published" v="✔ Public on advocacywatch.live" />}
       </div>

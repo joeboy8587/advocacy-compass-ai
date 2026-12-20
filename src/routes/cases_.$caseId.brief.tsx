@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Printer, ArrowLeft, Download, Loader2 } from "lucide-react";
 import { getCaseById, getCaseEvidence } from "@/lib/watchtower.functions";
+import { visibleNotes } from "@/lib/case-review";
 
 export const Route = createFileRoute("/cases_/$caseId/brief")({
   head: () => ({ meta: [{ title: "Legal Brief // Watchtower" }] }),
@@ -223,12 +224,12 @@ function BriefView() {
         </section>
       )}
 
-      {c.reviewer_notes && (
+      {visibleNotes(c.reviewer_notes) && (
         <section>
           <h2 className="text-xs uppercase tracking-widest neon-text-green mb-2">
             Reviewer Notes
           </h2>
-          <p className="text-sm leading-relaxed whitespace-pre-wrap">{c.reviewer_notes}</p>
+          <p className="text-sm leading-relaxed whitespace-pre-wrap">{visibleNotes(c.reviewer_notes)}</p>
           <div className="text-[10px] mt-1 text-muted-foreground">
             Reviewed by {c.reviewed_by ?? "—"}
           </div>

@@ -31,10 +31,30 @@ export function readReview(notes: string | null): CaseReview {
   } catch { return base; }
 }
 export function writeReview(notes: string | null, review: CaseReview): string {
-  let previous = notes ?? "";
-  const a = previous.indexOf(start), b = previous.indexOf(end, a);
-  if (a >= 0 && b >= 0) previous = previous.slice(0, a) + previous.slice(b + end.length);
-  return `${previous.trim()}\n\n${start}\n${JSON.stringify(review, null, 2)}\n${end}`.trim();
+  const previous = visibleNotes(notes);
+  return `${previous ? `${previous}\n\n` : ""}${start}\n${JSON.stringify(review, null, 2)}\n${end}`;
+}
+/** Reviewer notes with the machine review block removed, for display and human editing. */
+export function visibleNotes(notes: string | null): string {
+  if (!notes) return "";
+  let text = notes;
+  for (;;) {
+    const a = text.indexOf(start);
+    if (a < 0) break;
+    const b = text.indexOf(end, a + start.length);
+    text = b < 0 ? text.slice(0, a) : text.slice(0, a) + text.slice(b + end.length);
+  }
+  return text.trim();
+}
+/** Merge edited notes with the saved review block so generic saves cannot erase the review. */
+export function withReviewBlock(notes: string | null, previousNotes: string | null): string {
+  const human = visibleNotes(notes);
+  const source = previousNotes !== null ? previousNotes : notes;
+  const a = source?.indexOf(start) ?? -1;
+  const b = a >= 0 ? source!.indexOf(end, a + start.length) : -1;
+  if (a < 0 || b < 0) return human;
+  const block = source!.slice(a, b + end.length);
+  return human ? `${human}\n\n${block}` : block;
 }
 export function reviewGaps(review: CaseReview): string[] {
   const missing: string[] = [];

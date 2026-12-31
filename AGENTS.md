@@ -48,6 +48,5 @@
 
 ## Aircraft Dossier
 
-- The Aircraft Dossier (`src/lib/aircraft-dossier.server.ts`, `AircraftDossier.tsx`, `/dossier`) reads stored summary tables by indexed aircraft address only, shows each block's stored date, and never scans `detections` or computes a score — why: one lookup must stay fast and stale summaries must be visible as stale, not presented as live findings.
-- Vault indexing instructions (`ANALYZE_SYSTEM`) treat every file as part of the Kern County institutional record and forbid relevance or "does not prove" disclaimers while still limiting cards to what the file says — why: defensive hedging erased sworn admissions and exact figures from recall cards.
-
+- The Aircraft Dossier (`aircraft-dossier.server.ts`, `/dossier`) reads stored summary tables by indexed address, dates each block, and never scans `detections` or scores — why: lookups stay fast and stale summaries stay visibly stale.
+- Vault `ANALYZE_SYSTEM` treats every file as Kern County record and bans relevance/"does not prove" disclaimers, limited to what the file says — why: hedging erased admissions and figures.

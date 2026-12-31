@@ -16,6 +16,7 @@ import { Route as ClustersRouteImport } from './routes/clusters'
 import { Route as CoordinationRouteImport } from './routes/coordination'
 import { Route as DetectionsRouteImport } from './routes/detections'
 import { Route as DoctrineRouteImport } from './routes/doctrine'
+import { Route as DossierRouteImport } from './routes/dossier'
 import { Route as IntelRouteImport } from './routes/intel'
 import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as MapRouteImport } from './routes/map'
@@ -70,6 +71,11 @@ const DetectionsRoute = DetectionsRouteImport.update({
 const DoctrineRoute = DoctrineRouteImport.update({
   id: '/doctrine',
   path: '/doctrine',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DossierRoute = DossierRouteImport.update({
+  id: '/dossier',
+  path: '/dossier',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IntelRoute = IntelRouteImport.update({
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/coordination': typeof CoordinationRoute
   '/detections': typeof DetectionsRoute
   '/doctrine': typeof DoctrineRoute
+  '/dossier': typeof DossierRoute
   '/intel': typeof IntelRoute
   '/leads': typeof LeadsRoute
   '/map': typeof MapRoute
@@ -210,6 +217,7 @@ export interface FileRoutesByTo {
   '/coordination': typeof CoordinationRoute
   '/detections': typeof DetectionsRoute
   '/doctrine': typeof DoctrineRoute
+  '/dossier': typeof DossierRoute
   '/intel': typeof IntelRoute
   '/leads': typeof LeadsRoute
   '/map': typeof MapRoute
@@ -240,6 +248,7 @@ export interface FileRoutesById {
   '/coordination': typeof CoordinationRoute
   '/detections': typeof DetectionsRoute
   '/doctrine': typeof DoctrineRoute
+  '/dossier': typeof DossierRoute
   '/intel': typeof IntelRoute
   '/leads': typeof LeadsRoute
   '/map': typeof MapRoute
@@ -271,6 +280,7 @@ export interface FileRouteTypes {
     | '/coordination'
     | '/detections'
     | '/doctrine'
+    | '/dossier'
     | '/intel'
     | '/leads'
     | '/map'
@@ -300,6 +310,7 @@ export interface FileRouteTypes {
     | '/coordination'
     | '/detections'
     | '/doctrine'
+    | '/dossier'
     | '/intel'
     | '/leads'
     | '/map'
@@ -329,6 +340,7 @@ export interface FileRouteTypes {
     | '/coordination'
     | '/detections'
     | '/doctrine'
+    | '/dossier'
     | '/intel'
     | '/leads'
     | '/map'
@@ -359,6 +371,7 @@ export interface RootRouteChildren {
   CoordinationRoute: typeof CoordinationRoute
   DetectionsRoute: typeof DetectionsRoute
   DoctrineRoute: typeof DoctrineRoute
+  DossierRoute: typeof DossierRoute
   IntelRoute: typeof IntelRoute
   LeadsRoute: typeof LeadsRoute
   MapRoute: typeof MapRoute
@@ -428,6 +441,13 @@ declare module '@tanstack/react-router' {
       path: '/doctrine'
       fullPath: '/doctrine'
       preLoaderRoute: typeof DoctrineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dossier': {
+      id: '/dossier'
+      path: '/dossier'
+      fullPath: '/dossier'
+      preLoaderRoute: typeof DossierRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/intel': {
@@ -593,6 +613,7 @@ const rootRouteChildren: RootRouteChildren = {
   CoordinationRoute: CoordinationRoute,
   DetectionsRoute: DetectionsRoute,
   DoctrineRoute: DoctrineRoute,
+  DossierRoute: DossierRoute,
   IntelRoute: IntelRoute,
   LeadsRoute: LeadsRoute,
   MapRoute: MapRoute,

@@ -1,3 +1,8 @@
+- [ ] File the Kern County Sheriff's Case Drive folder into the Vault (user approved; readable documents only).
+- [x] Searched all seven schemas for the emptied aircraft dossier records: no copy in archive, quarantine or elsewhere; only the Sept text cache survives. Refill needs the local pipeline.
+- [x] Aircraft Dossier page verified in browser (N913KC, N312PM watchlist, N478CA phone width, unknown tail). Vault instructions rewritten; tests pass.
+- [ ] Re-read the ~300 older Vault files under the new instructions (button on the Vault page; user-run).
+- [ ] Drive images (25) and scanned PDFs still need the screenshot reader / OCR.
 - [ ] Verify whether AB Prop transfer aircraft have stored ownership connections or notes only.
 - [ ] Reconcile the KCSI 1105 vs 1150 Douglas St address records.
 - [ ] Audit N528AM and other aircraft identity/type discrepancies across registry, profiles and sightings.

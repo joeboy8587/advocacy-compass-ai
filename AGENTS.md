@@ -45,3 +45,9 @@
 
 - The Military & Tactical board reads `aircraft_profiles` only, and labels each row with its identification basis from `src/lib/military.ts` (address block, profile flag, tactical role) — why: military identity is a stored fact to display, never a score, lead or reason to clear or condemn an aircraft.
 - Set-Aside Records reads the archived violation-label tables through a fixed allowlist in `src/lib/set-aside.server.ts` and never writes them back — why: set-aside labels must stay visible for human review without re-entering violation totals, scores or case files.
+
+## Aircraft Dossier
+
+- The Aircraft Dossier (`src/lib/aircraft-dossier.server.ts`, `AircraftDossier.tsx`, `/dossier`) reads stored summary tables by indexed aircraft address only, shows each block's stored date, and never scans `detections` or computes a score — why: one lookup must stay fast and stale summaries must be visible as stale, not presented as live findings.
+- Vault indexing instructions (`ANALYZE_SYSTEM`) treat every file as part of the Kern County institutional record and forbid relevance or "does not prove" disclaimers while still limiting cards to what the file says — why: defensive hedging erased sworn admissions and exact figures from recall cards.
+

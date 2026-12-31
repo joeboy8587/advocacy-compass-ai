@@ -20,6 +20,7 @@ import {
 import { getCaseOsint, enrichCase, deepAdsbPull, archiveUrl } from "@/lib/osint.functions";
 import { IdentityResolver } from "@/components/IdentityResolver";
 import { BehaviorProfile } from "@/components/BehaviorProfile";
+import { AircraftDossier } from "@/components/AircraftDossier";
 import { HypothesisDeck } from "@/components/HypothesisDeck";
 import { LegalActionPanel } from "@/components/LegalActionPanel";
 import { InvestigationMemory } from "@/components/InvestigationMemory";
@@ -400,6 +401,8 @@ function InvestigateTab({ c, caseId }: { c: { subject_icao: string | null; subje
       <HypothesisDeck caseId={caseId} title="What the evidence suggests in this case" />
 
       <BehaviorProfile icao={icao} />
+
+      <AircraftDossier query={icao ?? reg ?? null} />
 
       <section className="panel scanline p-5">
         <div className="text-xs uppercase tracking-widest neon-text-orange mb-3 flex items-center gap-2">

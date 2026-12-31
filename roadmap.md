@@ -1,4 +1,5 @@
-- [ ] File the Kern County Sheriff's Case Drive folder into the Vault (user approved; readable documents only).
+- [x] Completed readable-document Drive filing: 151 newly filed, 19 already filed, 2 duplicates; 46 unsupported/unreadable files skipped.
+- [ ] Retry cfs_2026-11-25T1400Z.pdf: summary JSON failed; job also reported insufficient primary AI credits near completion.
 - [x] Searched all seven schemas for the emptied aircraft dossier records: no copy in archive, quarantine or elsewhere; only the Sept text cache survives. Refill needs the local pipeline.
 - [x] Aircraft Dossier page verified in browser (N913KC, N312PM watchlist, N478CA phone width, unknown tail). Vault instructions rewritten; tests pass.
 - [ ] Re-read the ~300 older Vault files under the new instructions (button on the Vault page; user-run).

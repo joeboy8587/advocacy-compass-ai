@@ -150,13 +150,31 @@ export const getShellNetwork = createServerFn({ method: "GET" }).handler(async (
   ).catch(() => []);
 
   const nameOf = new Map(nodes.map((n) => [n.node_id, n.display_name || n.node_id.replace(/_/g, " ")]));
+  const owned = edges.filter((e) => e.edge_type === "OWNER_OF");
   const companies = new Map<string, { company: string; aircraft: { tail: string; edge: string; weight: number | null }[] }>();
-  for (const e of edges) {
+  for (const e of owned) {
     const key = e.target_node;
     const entry = companies.get(key) ?? { company: nameOf.get(key) ?? key.replace(/_/g, " "), aircraft: [] };
-    entry.aircraft.push({ tail: nameOf.get(e.source_node) ?? e.source_node, edge: e.edge_type.replace(/_/g, " ").toLowerCase(), weight: e.weight });
+    entry.aircraft.push({ tail: nameOf.get(e.source_node) ?? e.source_node, edge: "owned", weight: e.weight });
     companies.set(key, entry);
   }
+
+  const cooccur = edges.filter((e) => e.edge_type !== "OWNER_OF");
+  const endpointCounts = new Map<string, number>();
+  for (const e of cooccur) {
+    endpointCounts.set(e.source_node, (endpointCounts.get(e.source_node) ?? 0) + 1);
+    endpointCounts.set(e.target_node, (endpointCounts.get(e.target_node) ?? 0) + 1);
+  }
+  const hubEntry = [...endpointCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+  const cooccurrence = cooccur.slice(0, 40).map((e) => ({
+    from: nameOf.get(e.source_node) ?? e.source_node.replace(/_/g, " "),
+    to: nameOf.get(e.target_node) ?? e.target_node.replace(/_/g, " "),
+    kind: e.edge_type.replace(/_/g, " ").toLowerCase(),
+    weight: e.weight,
+  }));
+  const hub = hubEntry
+    ? { name: nameOf.get(hubEntry[0]) ?? hubEntry[0].replace(/_/g, " "), share: Math.round((hubEntry[1] / Math.max(1, cooccur.length)) * 100) }
+    : null;
 
   const alignment = await q<{
     target_registration: string | null; target_icao: string | null; kcso_registration: string | null;
@@ -174,9 +192,11 @@ export const getShellNetwork = createServerFn({ method: "GET" }).handler(async (
 
   return {
     node_count: nodes.length,
-    company_count: nodes.filter((n) => n.node_type === "COMPANY").length,
-    aircraft_count: nodes.filter((n) => n.node_type === "AIRCRAFT").length,
+    company_count: companies.size,
+    aircraft_count: new Set(owned.map((e) => e.source_node)).size,
     companies: [...companies.values()].sort((a, b) => b.aircraft.length - a.aircraft.length),
+    cooccurrence,
+    hub,
     alignment,
   };
 });

@@ -1,10 +1,26 @@
+- [x] Completed readable-document Drive filing: 151 newly filed, 19 already filed, 2 duplicates; 46 unsupported/unreadable files skipped.
+- [ ] Retry cfs_2026-11-25T1400Z.pdf: summary JSON failed; job also reported insufficient primary AI credits near completion.
+- [x] Searched all seven schemas for the emptied aircraft dossier records: no copy in archive, quarantine or elsewhere; only the Sept text cache survives. Refill needs the local pipeline.
+- [x] Aircraft Dossier page verified in browser (N913KC, N312PM watchlist, N478CA phone width, unknown tail). Vault instructions rewritten; tests pass.
+- [ ] Re-read the ~300 older Vault files under the new instructions (button on the Vault page; user-run).
+- [ ] Drive images (25) and scanned PDFs still need the screenshot reader / OCR.
+- [ ] Verify whether AB Prop transfer aircraft have stored ownership connections or notes only.
+- [ ] Reconcile the KCSI 1105 vs 1150 Douglas St address records.
+- [ ] Audit N528AM and other aircraft identity/type discrepancies across registry, profiles and sightings.
+- [ ] Restore Josiah answers when providers emit JSON commands; verify a real Snark chat reply.
 
 - [x] Verify antenna vs feed timezone (both UTC, correct)
+- [ ] Diagnose reported radar vision failure — six existing samples succeeded; awaiting a failing image from the user.
+- [x] Show actionable screenshot scan failures without exposing provider responses; simulated network failure preserved the original UTC capture time and five timezone tests passed.
+- [x] Add and verify saved multi-factor case review without automatic proof, scoring or publication; case 0020 draft persisted on reopening, completion safeguards and mobile layout checked.
+- [x] Repair screenshot capture-time matching and Pacific-to-UTC EXIF conversion; all four recent screenshots matched real detections, and original-image re-upload preserved its timestamp.
 - [ ] Raw messages feed stopped Sep 16 — user is tracing it
 - [x] Frame-level evidence check from existing raw messages
 - [x] Connect FBI company references and consent-decree records to case files and Josiah.
 - [x] Verify new reference displays and matching with real records.
 - [ ] Local profiler baseline rebuild, retraining and ground-elevation backfill — requires the user's PC.
+- [ ] Add verified previously-unscored progress to Clusters — unfinished previous request.
+- [x] Investigate zero aircraft detection counts: 1,070 zero profiles; 1,031 quarantine-only (1,073 ALTITUDE_HIGH and 101 NO_POSITION rows), 39 without retained rows. Connection restored; further height/date checks timed out. No data changed; source/date of exclusions and missing rows remain unverified.
 - [x] Build and verify an interactive network graph from existing Neon records.
 - [x] Broaden both Josiah chats beyond top operators; verified N833SB and conversation follow-up in the visible chat.
 - [x] Give both Josiah chats read-only access to Neon detections; verified five N833SB sightings against source records.

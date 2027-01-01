@@ -198,30 +198,54 @@ export type VaultAnalysis = {
   entities: { type: string; name: string; context: string | null }[];
 };
 
-const ANALYZE_SYSTEM = `You index files for Watchtower, a civilian airspace-accountability watchdog. You read one file (research, case law, FAA lookup, court record, analysis, AI agent output, log, report, or a radar-screenshot extraction) and produce a recall card so investigators never repeat work.
+export const ANALYZE_SYSTEM = `You index files for Watchtower, a civilian-led watchdog building the record of how Kern County's institutions act: the Sheriff's Office, Bakersfield Police, the District Attorney, County Counsel, the Board of Supervisors, the courts, their contractors, and the airspace over the county. Every file filed here belongs to that record. You read one file and write a recall card so investigators know what it establishes and never repeat work.
+Files include court filings and dockets, sworn depositions, public-records requests and replies, policies and manuals, civil-rights investigations, letters to oversight bodies, campaign-finance and disclosure filings, audits of official tables, media transcripts, research, FAA lookups, flight analysis, AI agent outputs, logs and radar-screenshot extractions.
 Rules:
-- Report only what the file actually says. No speculation. Neutral, plain English.
+- State what the file establishes, plainly and affirmatively: who did or said what, when, in what role, with what outcome.
+- Capture the exact figures: counts and ratios (for example "44 of 44 incidents marked Within Policy"), dollar amounts, dates, docket and case numbers, records-request IDs, statute and policy citations.
+- Record sworn testimony and official statements as what they are: name the speaker, their office and the date, and quote the admission closely.
+- A file needs no aircraft in it to matter. Never comment on whether it relates to aircraft or flight activity.
+- Do not add disclaimers about what the file does not prove, does not connect to, or leaves unresolved, and do not soften what it says. Only when the file itself marks something as verified, reported, alleged or unverified, keep the file's own label.
+- Report only what is in the file. Add no facts, motives or conclusions of your own.
 - Never dismiss an aircraft because of its owner type (LLC, lease, flight school) or airframe; record ownership as a fact only.
-- Do not name private individuals unless they are public officials or registered corporate parties named in public records.
+- Record public officials, sworn witnesses, attorneys of record and named parties to public proceedings with their role. Leave out private individuals who appear only in passing.
 Return ONLY JSON:
 {"title": "<short descriptive title or null>",
- "kind": "<research|case_law|faa_lookup|court_file|analysis|agent_output|log|report|screenshot|other>",
- "summary": "<2-3 plain-English sentences: what this file is and what it established>",
- "key_findings": ["<up to 6 concrete findings, each one sentence>"],
- "conclusion": "<the file's bottom-line verdict if any, else null>",
- "entities": [{"type":"<aircraft|organization|person|location|regulation|case>","name":"<e.g. N913KC, a9a1b6, FF22 LLC, Meadows Field (KBFL), 14 CFR 91.119, WTPR-2026-0020>","context":"<one short phrase on how it appears>"}]}
-List every aircraft tail/ICAO hex, company, agency, airport/place, statute/regulation and case number mentioned (max 40).`;
+ "kind": "<court_file|deposition|public_record|policy|oversight_report|correspondence|campaign_finance|media|case_law|research|faa_lookup|analysis|agent_output|log|report|screenshot|other>",
+ "summary": "<2-4 plain-English sentences: what this file is and what it establishes>",
+ "key_findings": ["<up to 10 concrete record facts, one sentence each, with the figures, dates, names and citations>"],
+ "conclusion": "<the file's own bottom line, stated plainly, or null if it states none>",
+ "entities": [{"type":"<aircraft|organization|person|location|regulation|case>","name":"<e.g. N913KC, a9a1b6, Kern County Sheriff's Office, Kern County District Attorney, Kern County Superior Court, FF22 LLC, Cynthia Zimmer, Meadows Field (KBFL), Cal. Civ. Code § 52.3, 42 U.S.C. § 1983, 14 CFR 91.119, Wiley v. Espinoza, 26CUB04570, RR-2026-1666, WTPR-2026-0020>","context":"<one short phrase: their role or how they appear>"}]}
+List every agency, department, court, board, official, attorney of record, party, company, aircraft tail/ICAO hex, place, statute/regulation/policy number, docket number and records-request ID mentioned (max 60). Use "organization" for agencies, courts and boards, and "case" for dockets, case names and records-request IDs.`;
 
 export async function analyzeContent(title: string, content: string): Promise<VaultAnalysis> {
   const head = content.length > 60_000 ? `${content.slice(0, 45_000)}\n...\n${content.slice(-15_000)}` : content;
   const userMsg = `File name: ${title}\n\n---\n${head}`;
   let text = "";
-  try {
-    text = await respond(ANALYZE_SYSTEM, userMsg);
-  } catch (e) {
-    console.warn("[vault] primary analysis failed, using backup:", (e as Error).message);
+  const errors: string[] = [];
+  if (process.env.OLLAMA_API_KEY) {
+    try {
+      const { ollamaChat } = await import("./ollama.server");
+      text = (await ollamaChat({ json: true, messages: [{ role: "system", content: ANALYZE_SYSTEM }, { role: "user", content: userMsg }] })).text;
+    } catch (e) {
+      errors.push((e as Error).message);
+    }
   }
-  if (!/\{[\s\S]*\}/.test(text)) text = await openaiRespond(ANALYZE_SYSTEM, userMsg);
+  if (!/\{[\s\S]*\}/.test(text)) {
+    try {
+      text = await respond(ANALYZE_SYSTEM, userMsg);
+    } catch (e) {
+      errors.push((e as Error).message);
+    }
+  }
+  if (!/\{[\s\S]*\}/.test(text)) {
+    try {
+      text = await openaiRespond(ANALYZE_SYSTEM, userMsg);
+    } catch (e) {
+      errors.push((e as Error).message);
+    }
+  }
+  if (!/\{[\s\S]*\}/.test(text)) throw new Error(`All AI services failed: ${errors.join(" | ").slice(0, 400)}`);
   const m = text.match(/\{[\s\S]*\}/);
   if (!m) throw new Error("AI returned no recall card");
   const j = JSON.parse(m[0]) as Partial<VaultAnalysis>;
@@ -229,24 +253,31 @@ export async function analyzeContent(title: string, content: string): Promise<Va
     title: j.title ?? null,
     kind: String(j.kind ?? "other"),
     summary: String(j.summary ?? ""),
-    key_findings: Array.isArray(j.key_findings) ? j.key_findings.map(String).slice(0, 8) : [],
+    key_findings: Array.isArray(j.key_findings) ? j.key_findings.map(String).slice(0, 10) : [],
     conclusion: j.conclusion ? String(j.conclusion) : null,
     entities: Array.isArray(j.entities)
       ? j.entities
           .filter((e) => e && e.name && ENTITY_TYPES.includes(e.type as never))
-          .slice(0, 40)
+          .slice(0, 60)
           .map((e) => ({ type: e.type, name: String(e.name).slice(0, 120), context: e.context ? String(e.context).slice(0, 200) : null }))
       : [],
   };
 }
 
-// Regex safety net so tails / hexes / cases are linked even if the AI misses them.
-function regexEntities(text: string): { type: string; name: string }[] {
+// Regex safety net so tails, dockets, records requests and statutes are linked even if the AI misses them.
+export function regexEntities(text: string): { type: string; name: string }[] {
   const out = new Map<string, { type: string; name: string }>();
-  for (const m of text.matchAll(/\bN[1-9][0-9]{0,4}[A-HJ-NP-Z]{0,2}\b/g)) out.set(`a:${m[0]}`, { type: "aircraft", name: m[0] });
-  for (const m of text.matchAll(/\bWTP?R?-\d{4}-\d{4}\b/g)) out.set(`c:${m[0]}`, { type: "case", name: m[0] });
-  for (const m of text.matchAll(/\b14\s*CFR\s*(?:§\s*)?\d+(?:\.\d+)?/gi)) out.set(`r:${m[0].toUpperCase()}`, { type: "regulation", name: m[0] });
-  return [...out.values()].slice(0, 60);
+  const add = (type: string, name: string) => out.set(`${type}:${name.toUpperCase().replace(/\s+/g, " ")}`, { type, name: name.replace(/\s+/g, " ").trim() });
+  for (const m of text.matchAll(/\bN[1-9][0-9]{0,4}[A-HJ-NP-Z]{0,2}\b/g)) add("aircraft", m[0]);
+  for (const m of text.matchAll(/\bWTP?R?-\d{4}-\d{4}\b/g)) add("case", m[0]);
+  // Kern Superior Court dockets (26CUB04570, BCV-20-102971) and records-request IDs (RR-2026-1666).
+  for (const m of text.matchAll(/\b\d{2}CU[A-Z]\d{5}\b/g)) add("case", m[0]);
+  for (const m of text.matchAll(/\bB[CF][VR]?-\d{2}-\d{5,6}\b/g)) add("case", m[0]);
+  for (const m of text.matchAll(/\bRR-\d{4}-\d{3,6}\b/g)) add("case", m[0]);
+  for (const m of text.matchAll(/\b14\s*CFR\s*(?:§\s*)?\d+(?:\.\d+)?/gi)) add("regulation", m[0]);
+  for (const m of text.matchAll(/\b\d{1,2}\s*U\.S\.C\.\s*§+\s*\d+[a-z]?/g)) add("regulation", m[0]);
+  for (const m of text.matchAll(/\b(?:Cal\.\s*)?(?:Gov(?:ernment|\.|'t)?|Civ(?:il|\.)?|Pen(?:al|\.)?)\s*Code\s*(?:§+|section|sec\.)\s*\d+(?:\.\d+)?(?:\([a-z0-9]\))*/gi)) add("regulation", m[0]);
+  return [...out.values()].slice(0, 80);
 }
 
 export async function processItem(id: string): Promise<void> {
@@ -256,11 +287,18 @@ export async function processItem(id: string): Promise<void> {
   try {
     const a = await analyzeContent(it.title, it.content);
     const embedText = [a.title ?? it.title, a.summary, ...a.key_findings, a.conclusion ?? "", a.entities.map((e) => e.name).join(", "), it.content.slice(0, 6000)].join("\n");
-    const vec = await embed(embedText);
+    // Embedding is optional: if every embedding service is out, the item is still
+    // filed and found by keyword/entity search.
+    let vecLit: string | null = null;
+    try {
+      vecLit = `[${(await embed(embedText)).join(",")}]`;
+    } catch (e) {
+      console.warn("[vault] embedding unavailable, filing without it:", (e as Error).message);
+    }
     await neonQuery(
       `UPDATE vault_items SET title=COALESCE(NULLIF($2,''), title), kind=$3, summary=$4, key_findings=$5, conclusion=$6,
               embedding=$7::vector, status='ready', error=NULL WHERE id=$1`,
-      [id, a.title ?? "", a.kind, a.summary, a.key_findings, a.conclusion, `[${vec.join(",")}]`],
+      [id, a.title ?? "", a.kind, a.summary, a.key_findings, a.conclusion, vecLit],
     );
     const all = [...a.entities, ...regexEntities(it.content).map((e) => ({ ...e, context: null }))];
     const seen = new Set<string>();

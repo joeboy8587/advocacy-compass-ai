@@ -2,13 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Network, Loader2 } from "lucide-react";
 import { getOperatorGnn } from "@/lib/profiler.functions";
 
-function Bar({ label, value, hint }: { label: string; value: number | null; hint: string }) {
-  const pct = value == null ? 0 : Math.max(0, Math.min(100, Math.round(value * 100)));
+function Bar({ label, value, max, hint }: { label: string; value: number | null; max: number; hint: string }) {
+  const pct = value == null || max <= 0 ? 0 : Math.max(2, Math.min(100, (value / max) * 100));
   return (
     <div className="min-w-0 flex-1">
       <div className="flex justify-between text-[10px] uppercase tracking-widest text-muted-foreground">
         <span>{label}</span>
-        <span className="font-mono">{value == null ? "—" : `${pct}%`}</span>
+        <span className="font-mono">{value == null ? "—" : Math.round(value)}</span>
       </div>
       <div className="h-1.5 bg-border/40 rounded-sm overflow-hidden mt-1">
         <div className="h-full bg-accent" style={{ width: `${pct}%` }} />
@@ -23,6 +23,10 @@ export function OperatorNetworkPanel({ search }: { search?: string }) {
     queryKey: ["operator-gnn", search || ""],
     queryFn: () => getOperatorGnn({ data: { operator: search || undefined } }),
   });
+
+  const rows = q.data ?? [];
+  const maxSurv = Math.max(1, ...rows.map((o) => o.surveillance_index ?? 0));
+  const maxCoord = Math.max(1, ...rows.map((o) => o.coordination_index ?? 0));
 
   return (
     <section className="panel p-5 space-y-3">
@@ -58,8 +62,8 @@ export function OperatorNetworkPanel({ search }: { search?: string }) {
               )}
             </div>
             <div className="flex flex-col md:flex-row gap-4">
-              <Bar label="Surveillance index" value={o.surveillance_index} hint="How much of its flying looks like watching the ground." />
-              <Bar label="Coordination index" value={o.coordination_index} hint="How often it flies in step with other operators' aircraft." />
+              <Bar label="Surveillance index" value={o.surveillance_index} max={maxSurv} hint="How much of its flying looks like watching the ground. Bars are scaled to the top operator in this list." />
+              <Bar label="Coordination index" value={o.coordination_index} max={maxCoord} hint="How often it flies in step with other operators' aircraft. Bars are scaled to the top operator in this list." />
             </div>
             <div className="text-[10px] text-muted-foreground">
               {o.aircraft_count ? `${o.aircraft_count} aircraft in this operator's network` : "Aircraft count unknown"}

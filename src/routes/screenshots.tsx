@@ -7,6 +7,11 @@ import {
 } from "lucide-react";
 import { Fragment, useState, useCallback } from "react";
 import { toast } from "sonner";
+import { exifCapture } from "@/lib/screenshot-time";
+import { visionErrorMessage } from "@/lib/vision-error";
+import { Link } from "@tanstack/react-router";
+import { getCases } from "@/lib/watchtower.functions";
+import { attachScreenshotToCase } from "@/lib/casework.functions";
 import {
   uploadScreenshot,
   listScreenshots,
@@ -18,7 +23,14 @@ import {
 } from "@/lib/screenshots.functions";
 
 export const Route = createFileRoute("/screenshots")({
-  head: () => ({ meta: [{ title: "Radar Screenshots // Watchtower" }] }),
+  head: () => ({ meta: [
+    { title: "Radar Screenshots // Watchtower" },
+    { name: "description", content: "Watchtower screenshot evidence, capture timestamps and flight-record matches." },
+    { property: "og:title", content: "Radar Screenshots // Watchtower" },
+    { property: "og:description", content: "Review screenshot evidence and matched flight records." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ScreenshotsPage,
 });
 
@@ -150,7 +162,7 @@ function ScreenshotsPage() {
   const qc = useQueryClient();
   const [parsed, setParsed] = useState<ParsedFile[]>([]);
   const [search, setSearch] = useState("");
-  const [defaultTzMin, setDefaultTzMin] = useState(-420);
+  const [defaultTzMin, setDefaultTzMin] = useState(-480);
   const [busy, setBusy] = useState(false);
   const [matches, setMatches] = useState<Record<string, { status: string; matches: DetectionMatch[] }>>({});
   const [matchingId, setMatchingId] = useState<string | null>(null);
@@ -214,7 +226,8 @@ function ScreenshotsPage() {
       let naiveLocal: string | null = null;
       try {
         const exifr = (await import("exifr")).default;
-        raw = (await exifr.parse(file, { tiff: true, exif: true, gps: true })) ?? null;
+        // Preserve the actual local EXIF text; exifr's Date revival drops its offset.
+        raw = (await exifr.parse(file, { tiff: true, exif: true, gps: true, reviveValues: false })) ?? null;
         naiveLocal =
           naiveFromExifValue(raw?.DateTimeOriginal) ||
           naiveFromExifValue(raw?.CreateDate) ||
@@ -222,8 +235,11 @@ function ScreenshotsPage() {
       } catch {
         /* no exif */
       }
-      const isoUtc = naiveLocalToUtcIso(naiveLocal, defaultTzMin);
-      const parts = splitNaive(naiveLocal);
+      const capture = exifCapture(raw);
+      const offset = capture?.offsetMin ?? defaultTzMin;
+      const parts = capture ?? splitNaive(naiveLocal);
+      if (capture) naiveLocal = joinNaive(capture.date, capture.time);
+      const isoUtc = capture?.utc ?? naiveLocalToUtcIso(naiveLocal, offset);
       next.push({
         file,
         sha256: sha,
@@ -232,7 +248,7 @@ function ScreenshotsPage() {
         exifTakenAt: isoUtc,
         captureDate: parts.date,
         captureTime: parts.time,
-        captureDateSource: parts.date ? "EXIF" : null,
+        captureDateSource: parts.date ? (capture ? "EXIF with timezone" : "EXIF") : null,
         rawExif: raw,
         tail: guessTail(file.name),
         icaoHex: "",
@@ -240,7 +256,7 @@ function ScreenshotsPage() {
         aircraftType: "",
         altitude: "",
         groundspeed: "",
-        tzOffsetMin: defaultTzMin,
+        tzOffsetMin: offset,
         notes: "",
         scanning: false,
         visionApplied: false,
@@ -272,7 +288,9 @@ function ScreenshotsPage() {
           const t = statusBarTo24h(v.status_bar_time, v.status_bar_period);
           // Date block read off the image always wins — EXIF is second, filename is never used.
           const date = v.capture_date || x.captureDate || "";
-          const time = t || x.captureTime || "";
+          // A phone's 12-hour clock must not replace an offset-bearing EXIF instant.
+          const time = x.captureDateSource === "EXIF with timezone" && !v.capture_date
+            ? x.captureTime : t || x.captureTime || "";
           const dateSource = v.capture_date
             ? (v.capture_date_source || "image date block")
             : x.captureDateSource;
@@ -340,6 +358,8 @@ function ScreenshotsPage() {
           groundspeed_kts: p.groundspeed ? Number(p.groundspeed) : null,
           notes: p.notes || null,
           status_bar_local: statusBarLocal,
+          time_source: p.captureDateSource,
+          time_confidence: p.captureDateSource === "EXIF with timezone" ? "OFFSET_EXIF" : "REVIEWED",
         },
       });
 
@@ -350,13 +370,13 @@ function ScreenshotsPage() {
       }
 
       let matchInfo: { status: string; matches: DetectionMatch[] } | null = null;
-      if (p.tail || p.icaoHex) {
+      if (p.tail || p.icaoHex || p.exifTakenAt) {
         try {
           const m = await matchScreenshot({ data: { id: res.id, window_seconds: 900, tod_days: 14 } });
           setMatches((prev) => ({ ...prev, [res.id]: m }));
           matchInfo = m;
-        } catch {
-          /* silent — match is optional */
+        } catch (error) {
+          toast.error(`Screenshot saved, but flight matching failed: ${(error as Error).message}. Use Re-match to retry.`);
         }
       }
 
@@ -368,7 +388,7 @@ function ScreenshotsPage() {
           `${tail} committed · ${matchInfo.matches.length} ADS-B match${matchInfo.matches.length === 1 ? "" : "es"} (best Δ${best.delta_s}s)`,
         );
       } else {
-        toast.success(`${tail} committed to vault` + (p.tail || p.icaoHex ? " · no ADS-B match found" : ""));
+        toast.success(`${tail} committed to vault` + (matchInfo ? " · no ADS-B match found" : " · matching not completed"));
       }
     } catch (e) {
       const msg = (e as Error).message ?? "Upload failed";
@@ -682,7 +702,7 @@ function ScreenshotsPage() {
                 <div className="flex flex-wrap gap-2 pt-2 items-center">
                   <button
                     onClick={() => commit(i)}
-                    disabled={p.committing}
+                    disabled={p.committing || p.scanning}
                     className="px-3 py-1.5 text-[11px] uppercase tracking-widest bg-primary text-primary-foreground rounded-sm hover:opacity-90 inline-flex items-center gap-1 disabled:opacity-50"
                   >
                     {p.committing ? <Loader2 className="size-3 animate-spin" /> : <Check className="size-3" />}
@@ -708,9 +728,10 @@ function ScreenshotsPage() {
                     </span>
                   )}
                   {p.visionError && (
-                    <span className="text-[10px] uppercase tracking-widest text-primary inline-flex items-center gap-1">
-                      <AlertTriangle className="size-3" /> Vision error
-                    </span>
+                    <div role="alert" className="basis-full min-w-0 text-sm text-destructive border-l-2 border-destructive pl-3 py-2">
+                      <div className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0" /> Vision scan failed</div>
+                      <p className="mt-1 break-words">{visionErrorMessage(p.visionError)}</p>
+                    </div>
                   )}
                 </div>
               </div>
@@ -827,6 +848,7 @@ function ScreenshotsPage() {
                           <Link2 className="size-3" />
                           {matchingId === s.id ? "Matching…" : "Re-match"}
                         </button>
+                        <AttachToCase shot={s} />
                         <button
                           onClick={() => startEdit(s)}
                           className="p-1 text-muted-foreground hover:text-accent rounded-sm"
@@ -1073,5 +1095,86 @@ function MatchBadge({ status, count, deltaS }: { status: string; count: number; 
         </span>
       )}
     </div>
+  );
+}
+
+/* ============================================================
+   ATTACH TO CASE — one-click visual exhibit linking
+   ============================================================ */
+function AttachToCase({ shot }: { shot: { id: string; tail: string | null; icao_hex: string | null; case_ids?: string[] | null } }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [pick, setPick] = useState("");
+  const cases = useQuery({
+    queryKey: ["cases-for-attach"],
+    queryFn: () => getCases({ data: { limit: 300 } }),
+    enabled: open,
+  });
+  const linked = shot.case_ids ?? [];
+  const tail = (shot.tail ?? "").toUpperCase();
+  const hex = (shot.icao_hex ?? "").toLowerCase();
+  const options = (cases.data ?? []).filter((c): c is typeof c & { case_id: string } => c.status !== "MERGED" && !!c.case_id);
+  const suggested = options.filter((c) =>
+    (tail && ((c.subject_reg ?? "").toUpperCase() === tail || (c.related_tails ?? []).some((t: string) => t.toUpperCase() === tail))) ||
+    (hex && (c.subject_icao ?? "").toLowerCase() === hex));
+  const attach = useMutation({
+    mutationFn: (caseId: string) => attachScreenshotToCase({ data: { screenshotId: shot.id, caseId } }),
+    onSuccess: (r) => {
+      toast.success(`Attached to ${r.caseId} as a visual exhibit`);
+      qc.invalidateQueries({ queryKey: ["screenshots"] });
+      qc.invalidateQueries({ queryKey: ["shots-subj"] });
+      setOpen(false); setPick("");
+    },
+    onError: (e: Error) => toast.error(`Could not attach: ${e.message}`),
+  });
+  return (
+    <span className="relative inline-flex items-center gap-1">
+      {linked.map((id) => (
+        <Link key={id} to="/cases/$caseId" params={{ caseId: id }}
+          className="text-[10px] font-mono px-1 rounded-sm bg-accent/15 text-accent hover:underline" title="Open case">
+          {id}
+        </Link>
+      ))}
+      <button onClick={() => setOpen((v) => !v)}
+        className="text-accent hover:underline text-[10px] uppercase tracking-widest inline-flex items-center gap-1"
+        title="Attach this screenshot to a case">
+        <Shield className="size-3" /> Attach
+      </button>
+      {open && (
+        <div className="absolute right-0 bottom-6 z-30 w-72 rounded-sm border border-border bg-popover p-2 text-left shadow-lg space-y-2">
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Attach to case</div>
+          {cases.isLoading ? <div className="text-xs flex items-center gap-1"><Loader2 className="size-3 animate-spin" /> Loading cases…</div> : (
+            <>
+              {suggested.length > 0 && (
+                <div className="space-y-1">
+                  <div className="text-[10px] text-muted-foreground">Suggested for {tail || hex}</div>
+                  {suggested.map((c) => (
+                    <button key={c.case_id} disabled={attach.isPending || linked.includes(c.case_id)}
+                      onClick={() => attach.mutate(c.case_id)}
+                      className="w-full text-left text-xs px-2 py-1 rounded-sm bg-secondary hover:bg-accent/20 disabled:opacity-50">
+                      {c.case_id} · {c.subject_reg ?? c.subject_icao ?? "—"}{linked.includes(c.case_id) ? " ✓" : ""}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <select value={pick} onChange={(e) => setPick(e.target.value)}
+                className="w-full bg-background border border-border rounded-sm text-xs px-2 py-1">
+                <option value="">Choose any case…</option>
+                {options.map((c) => (
+                  <option key={c.case_id} value={c.case_id}>{c.case_id} · {c.subject_reg ?? c.subject_icao ?? "—"}</option>
+                ))}
+              </select>
+              <div className="flex justify-end gap-2">
+                <button onClick={() => setOpen(false)} className="text-[10px] uppercase text-muted-foreground">Cancel</button>
+                <button aria-label="Confirm attach to case" disabled={!pick || attach.isPending} onClick={() => attach.mutate(pick)}
+                  className="text-[10px] uppercase tracking-widest px-2 py-1 rounded-sm bg-primary text-primary-foreground disabled:opacity-50">
+                  {attach.isPending ? "Attaching…" : "Attach"}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </span>
   );
 }

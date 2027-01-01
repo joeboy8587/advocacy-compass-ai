@@ -16,15 +16,18 @@ import { Route as ClustersRouteImport } from './routes/clusters'
 import { Route as CoordinationRouteImport } from './routes/coordination'
 import { Route as DetectionsRouteImport } from './routes/detections'
 import { Route as DoctrineRouteImport } from './routes/doctrine'
+import { Route as DossierRouteImport } from './routes/dossier'
 import { Route as IntelRouteImport } from './routes/intel'
 import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as MilitaryRouteImport } from './routes/military'
 import { Route as NarrativeRouteImport } from './routes/narrative'
 import { Route as NetworkRouteImport } from './routes/network'
 import { Route as OperatorsRouteImport } from './routes/operators'
 import { Route as PatternsRouteImport } from './routes/patterns'
 import { Route as RegulationsRouteImport } from './routes/regulations'
 import { Route as ScreenshotsRouteImport } from './routes/screenshots'
+import { Route as SetAsideRouteImport } from './routes/set-aside'
 import { Route as SpoofingRouteImport } from './routes/spoofing'
 import { Route as VaultRouteImport } from './routes/vault'
 import { Route as ViolationsRouteImport } from './routes/violations'
@@ -70,6 +73,11 @@ const DoctrineRoute = DoctrineRouteImport.update({
   path: '/doctrine',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DossierRoute = DossierRouteImport.update({
+  id: '/dossier',
+  path: '/dossier',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IntelRoute = IntelRouteImport.update({
   id: '/intel',
   path: '/intel',
@@ -83,6 +91,11 @@ const LeadsRoute = LeadsRouteImport.update({
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MilitaryRoute = MilitaryRouteImport.update({
+  id: '/military',
+  path: '/military',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NarrativeRoute = NarrativeRouteImport.update({
@@ -113,6 +126,11 @@ const RegulationsRoute = RegulationsRouteImport.update({
 const ScreenshotsRoute = ScreenshotsRouteImport.update({
   id: '/screenshots',
   path: '/screenshots',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetAsideRoute = SetAsideRouteImport.update({
+  id: '/set-aside',
+  path: '/set-aside',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SpoofingRoute = SpoofingRouteImport.update({
@@ -169,15 +187,18 @@ export interface FileRoutesByFullPath {
   '/coordination': typeof CoordinationRoute
   '/detections': typeof DetectionsRoute
   '/doctrine': typeof DoctrineRoute
+  '/dossier': typeof DossierRoute
   '/intel': typeof IntelRoute
   '/leads': typeof LeadsRoute
   '/map': typeof MapRoute
+  '/military': typeof MilitaryRoute
   '/narrative': typeof NarrativeRoute
   '/network': typeof NetworkRoute
   '/operators': typeof OperatorsRoute
   '/patterns': typeof PatternsRoute
   '/regulations': typeof RegulationsRoute
   '/screenshots': typeof ScreenshotsRoute
+  '/set-aside': typeof SetAsideRoute
   '/spoofing': typeof SpoofingRoute
   '/vault': typeof VaultRoute
   '/violations': typeof ViolationsRoute
@@ -196,15 +217,18 @@ export interface FileRoutesByTo {
   '/coordination': typeof CoordinationRoute
   '/detections': typeof DetectionsRoute
   '/doctrine': typeof DoctrineRoute
+  '/dossier': typeof DossierRoute
   '/intel': typeof IntelRoute
   '/leads': typeof LeadsRoute
   '/map': typeof MapRoute
+  '/military': typeof MilitaryRoute
   '/narrative': typeof NarrativeRoute
   '/network': typeof NetworkRoute
   '/operators': typeof OperatorsRoute
   '/patterns': typeof PatternsRoute
   '/regulations': typeof RegulationsRoute
   '/screenshots': typeof ScreenshotsRoute
+  '/set-aside': typeof SetAsideRoute
   '/spoofing': typeof SpoofingRoute
   '/vault': typeof VaultRoute
   '/violations': typeof ViolationsRoute
@@ -224,15 +248,18 @@ export interface FileRoutesById {
   '/coordination': typeof CoordinationRoute
   '/detections': typeof DetectionsRoute
   '/doctrine': typeof DoctrineRoute
+  '/dossier': typeof DossierRoute
   '/intel': typeof IntelRoute
   '/leads': typeof LeadsRoute
   '/map': typeof MapRoute
+  '/military': typeof MilitaryRoute
   '/narrative': typeof NarrativeRoute
   '/network': typeof NetworkRoute
   '/operators': typeof OperatorsRoute
   '/patterns': typeof PatternsRoute
   '/regulations': typeof RegulationsRoute
   '/screenshots': typeof ScreenshotsRoute
+  '/set-aside': typeof SetAsideRoute
   '/spoofing': typeof SpoofingRoute
   '/vault': typeof VaultRoute
   '/violations': typeof ViolationsRoute
@@ -253,15 +280,18 @@ export interface FileRouteTypes {
     | '/coordination'
     | '/detections'
     | '/doctrine'
+    | '/dossier'
     | '/intel'
     | '/leads'
     | '/map'
+    | '/military'
     | '/narrative'
     | '/network'
     | '/operators'
     | '/patterns'
     | '/regulations'
     | '/screenshots'
+    | '/set-aside'
     | '/spoofing'
     | '/vault'
     | '/violations'
@@ -280,15 +310,18 @@ export interface FileRouteTypes {
     | '/coordination'
     | '/detections'
     | '/doctrine'
+    | '/dossier'
     | '/intel'
     | '/leads'
     | '/map'
+    | '/military'
     | '/narrative'
     | '/network'
     | '/operators'
     | '/patterns'
     | '/regulations'
     | '/screenshots'
+    | '/set-aside'
     | '/spoofing'
     | '/vault'
     | '/violations'
@@ -307,15 +340,18 @@ export interface FileRouteTypes {
     | '/coordination'
     | '/detections'
     | '/doctrine'
+    | '/dossier'
     | '/intel'
     | '/leads'
     | '/map'
+    | '/military'
     | '/narrative'
     | '/network'
     | '/operators'
     | '/patterns'
     | '/regulations'
     | '/screenshots'
+    | '/set-aside'
     | '/spoofing'
     | '/vault'
     | '/violations'
@@ -335,15 +371,18 @@ export interface RootRouteChildren {
   CoordinationRoute: typeof CoordinationRoute
   DetectionsRoute: typeof DetectionsRoute
   DoctrineRoute: typeof DoctrineRoute
+  DossierRoute: typeof DossierRoute
   IntelRoute: typeof IntelRoute
   LeadsRoute: typeof LeadsRoute
   MapRoute: typeof MapRoute
+  MilitaryRoute: typeof MilitaryRoute
   NarrativeRoute: typeof NarrativeRoute
   NetworkRoute: typeof NetworkRoute
   OperatorsRoute: typeof OperatorsRoute
   PatternsRoute: typeof PatternsRoute
   RegulationsRoute: typeof RegulationsRoute
   ScreenshotsRoute: typeof ScreenshotsRoute
+  SetAsideRoute: typeof SetAsideRoute
   SpoofingRoute: typeof SpoofingRoute
   VaultRoute: typeof VaultRoute
   ViolationsRoute: typeof ViolationsRoute
@@ -404,6 +443,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DoctrineRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dossier': {
+      id: '/dossier'
+      path: '/dossier'
+      fullPath: '/dossier'
+      preLoaderRoute: typeof DossierRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/intel': {
       id: '/intel'
       path: '/intel'
@@ -423,6 +469,13 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/map'
       preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/military': {
+      id: '/military'
+      path: '/military'
+      fullPath: '/military'
+      preLoaderRoute: typeof MilitaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/narrative': {
@@ -465,6 +518,13 @@ declare module '@tanstack/react-router' {
       path: '/screenshots'
       fullPath: '/screenshots'
       preLoaderRoute: typeof ScreenshotsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/set-aside': {
+      id: '/set-aside'
+      path: '/set-aside'
+      fullPath: '/set-aside'
+      preLoaderRoute: typeof SetAsideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/spoofing': {
@@ -553,15 +613,18 @@ const rootRouteChildren: RootRouteChildren = {
   CoordinationRoute: CoordinationRoute,
   DetectionsRoute: DetectionsRoute,
   DoctrineRoute: DoctrineRoute,
+  DossierRoute: DossierRoute,
   IntelRoute: IntelRoute,
   LeadsRoute: LeadsRoute,
   MapRoute: MapRoute,
+  MilitaryRoute: MilitaryRoute,
   NarrativeRoute: NarrativeRoute,
   NetworkRoute: NetworkRoute,
   OperatorsRoute: OperatorsRoute,
   PatternsRoute: PatternsRoute,
   RegulationsRoute: RegulationsRoute,
   ScreenshotsRoute: ScreenshotsRoute,
+  SetAsideRoute: SetAsideRoute,
   SpoofingRoute: SpoofingRoute,
   VaultRoute: VaultRoute,
   ViolationsRoute: ViolationsRoute,

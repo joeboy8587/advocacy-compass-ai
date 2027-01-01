@@ -22,13 +22,31 @@
 
 ## Intelligence Vault
 
+- Screenshot vision failures use sanitized, actionable messages while retaining pending originals and EXIF fields — why: provider diagnostics must not leak credentials or erase evidence.
+
+- Screenshot capture uses offset-bearing EXIF as an absolute instant; legacy timestamp repairs retain the previous value in provenance, and time-of-day-only candidates never confirm an exact match — why: ambiguous phone clocks and double timezone conversion must not create false evidence links.
+
 - Both Josiah chat entry points use shared question-specific read-only connector retrieval before generation; visible chat passes bounded conversation history — why: every provider sees relevant cases, filed research and detections instead of only a top-owner snapshot.
+- NVIDIA and Ollama investigative replies use a shared bounded tool loop that handles native calls and complete allowlisted JSON actions before returning prose — why: an internal database command is not an answer and must never be saved as one.
 - Shared Josiah prompts separate internal co-investigator dialogue from external brief drafting and describe only implemented tools; detection retrieval supplies Pacific timestamps — why: chat tone must not override evidence integrity or depend on model timezone arithmetic.
 - Josiah's dynamic SQL executes in a gateway read-only transaction and detections use a parameterized dedicated tool — why: investigative access must not mutate records or depend on a particular operator.
 - All filed research/analysis/screenshots live in Neon `vault_items` (SHA-256 unique) with AI recall cards, a pgvector embedding, and an entity graph (`vault_entities` + `vault_mentions`); logic in `src/lib/vault.server.ts` — why: one indexed memory lets every page and Josiah (`search_knowledge_vault`) show what was already found, preventing repeat work.
 
 ## Investigation references
 
-- The standalone Network Graph uses bounded read-only `shell_network_nodes` / `shell_network_edges` reads and a client-only React Flow canvas; source dates and raw relation labels are preserved, with no scoring or ownership verification implied — why: saved relationships must remain inspectable without becoming confirmed findings.
+- Multi-factor case reviews use a versioned block in existing case reviewer notes and the existing case-save path; they never change scores, case status or public-release approval — why: structured internal inquiry must stay separate from proof and publication.
+
+- The standalone Network Graph uses bounded read-only network reads plus FAA identity reconciliation; previous labels and raw relationships remain preserved, with no scoring or ownership verification implied — why: stale identities must be corrected without turning saved relationships into confirmed findings.
+- Network JSON exports use `buildNetworkExport` for loaded or explicitly filtered records, preserving edges, endpoint labels, metadata and truncation context — why: display filters must not silently omit relationship evidence.
 - New company/decree reads use `investigation-references.server.ts` through the linked Neon connector and `reference-neon.server.ts` — why: one bounded read-only source feeds case UI, operator references, and both Josiah paths without duplicating evidence.
 - Reference rows stay separate from machine leads, violation totals, scores and investigator memory; company matches require exact FAA title-owner names, and decree allegations expose aircraft-mention provenance — why: historical ownership, monitoring activity and unsupported legal claims must not become confirmed findings automatically.
+
+## Military board and set-aside records
+
+- The Military & Tactical board reads `aircraft_profiles` only, and labels each row with its identification basis from `src/lib/military.ts` (address block, profile flag, tactical role) — why: military identity is a stored fact to display, never a score, lead or reason to clear or condemn an aircraft.
+- Set-Aside Records reads the archived violation-label tables through a fixed allowlist in `src/lib/set-aside.server.ts` and never writes them back — why: set-aside labels must stay visible for human review without re-entering violation totals, scores or case files.
+
+## Aircraft Dossier
+
+- The Aircraft Dossier (`aircraft-dossier.server.ts`, `/dossier`) reads stored summary tables by indexed address, dates each block, and never scans `detections` or scores — why: lookups stay fast and stale summaries stay visibly stale.
+- Vault `ANALYZE_SYSTEM` treats every file as Kern County record and bans relevance/"does not prove" disclaimers, limited to what the file says — why: hedging erased admissions and figures.

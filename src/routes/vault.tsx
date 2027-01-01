@@ -33,6 +33,8 @@ export const Route = createFileRoute("/vault")({
 type Job = { name: string; state: "reading" | "indexing" | "done" | "duplicate" | "error"; msg?: string };
 
 const KIND_LABEL: Record<string, string> = {
+  deposition: "Sworn testimony", public_record: "Public record", policy: "Policy", oversight_report: "Oversight report",
+  correspondence: "Correspondence", campaign_finance: "Campaign finance", media: "Media",
   research: "Research", case_law: "Case law", faa_lookup: "FAA lookup", court_file: "Court file", analysis: "Analysis",
   agent_output: "Agent output", log: "Log", report: "Report", screenshot: "Radar screenshot", other: "Other",
 };
@@ -69,6 +71,7 @@ function VaultPage() {
   const [searchErr, setSearchErr] = useState<string | null>(null);
   const [entityId, setEntityId] = useState<string | null>(null);
   const [importing, setImporting] = useState<string | null>(null);
+  const [rereading, setRereading] = useState<string | null>(null);
   const [paste, setPaste] = useState({ open: false, title: "", text: "" });
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -174,6 +177,26 @@ function VaultPage() {
     }
   }
 
+  // Re-reads files already in the vault so their recall cards follow the current instructions.
+  async function rereadAll() {
+    const items = (data.data?.items ?? []).filter((it) => it.kind !== "screenshot");
+    if (!items.length) return;
+    let failed = 0;
+    for (let n = 0; n < items.length; n++) {
+      const it = items[n];
+      if (!it) continue;
+      setRereading(`Re-reading ${n + 1} of ${items.length}${failed ? ` · ${failed} failed` : ""}…`);
+      try {
+        await retryFn({ data: { id: it.id } });
+      } catch {
+        failed++;
+      }
+      if (n % 5 === 4) qc.invalidateQueries({ queryKey: ["vault"] });
+    }
+    qc.invalidateQueries({ queryKey: ["vault"] });
+    setRereading(failed ? `Finished — ${failed} file${failed === 1 ? "" : "s"} could not be re-read; use Retry on those.` : null);
+  }
+
   const stats = data.data?.stats;
   const grouped = new Map<string, NonNullable<typeof data.data>["entities"]>();
   for (const e of data.data?.entities ?? []) {
@@ -189,7 +212,7 @@ function VaultPage() {
           <Archive className="size-5" /> Intelligence Vault
         </h1>
         <p className="text-sm text-muted-foreground max-w-3xl">
-          Drop in anything you've collected — research, court files, FAA lookups, Josiah's answers, logs, radar screenshots. Each file is fingerprinted, read, summarised and linked to the aircraft, companies, places and laws it mentions, so you can always see what was already found.
+          Drop in anything you've collected — court files, depositions, records requests and replies, policies, oversight reports, research, FAA lookups, Josiah's answers, logs, radar screenshots. Every file is part of the Kern County record. Each file is fingerprinted, read, summarised and linked to the aircraft, companies, places and laws it mentions, so you can always see what was already found.
         </p>
       </header>
 
@@ -247,7 +270,12 @@ function VaultPage() {
           <button onClick={importLibrary} disabled={!!importing} className="flex items-center gap-1 border border-border rounded-sm px-3 py-2 text-xs hover:border-accent disabled:opacity-50">
             {importing ? <Loader2 className="size-4 animate-spin" /> : <Library className="size-4" />} {importing ?? "File everything from the Doctrine Library"}
           </button>
+          <button onClick={rereadAll} disabled={!!rereading && rereading.startsWith("Re-reading")} className="flex items-center gap-1 border border-border rounded-sm px-3 py-2 text-xs hover:border-accent disabled:opacity-50">
+            {rereading?.startsWith("Re-reading") ? <Loader2 className="size-4 animate-spin" /> : <RotateCw className="size-4" />} {rereading?.startsWith("Re-reading") ? rereading : "Re-read every filed document"}
+          </button>
         </div>
+        {rereading && !rereading.startsWith("Re-reading") && <p role="status" className="text-xs text-muted-foreground">{rereading}</p>}
+        <p className="text-[11px] text-muted-foreground">Re-reading rewrites each summary under the current instructions. It works through the files one at a time and can take a while; keep this page open.</p>
         {paste.open && (
           <div className="space-y-2">
             <input value={paste.title} onChange={(e) => setPaste((p) => ({ ...p, title: e.target.value }))} placeholder="Title (optional)" className="w-full bg-input border border-border rounded-sm px-3 py-2 text-xs" />

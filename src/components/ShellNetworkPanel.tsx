@@ -47,13 +47,48 @@ export function ShellNetworkPanel() {
                   title={a.edge}
                 >
                   {a.tail}
-                  {a.edge !== "owned by" ? ` · ${a.edge}` : ""}
                 </span>
               ))}
             </div>
           </div>
         ))}
       </div>
+
+      {d.hub && d.hub.share > 80 && (
+        <div className="border border-border rounded-sm p-3 text-[11px] text-muted-foreground">
+          {d.hub.share}% of co-occurrence links pass through {d.hub.name}. That concentration is a likely artefact
+          of how the links were generated, not evidence of coordination.
+        </div>
+      )}
+      {d.cooccurrence.length > 0 && (
+        <div>
+          <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">
+            Co-occurrence links: aircraft seen in the same window, not ownership
+          </div>
+          <div className="overflow-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-left text-[10px] uppercase tracking-widest text-muted-foreground border-b border-border">
+                  <th className="py-2 pr-3">From</th>
+                  <th className="py-2 pr-3">To</th>
+                  <th className="py-2 pr-3">Kind</th>
+                  <th className="py-2 pr-3 text-right">Weight</th>
+                </tr>
+              </thead>
+              <tbody>
+                {d.cooccurrence.map((c, i) => (
+                  <tr key={i} className="border-b border-border/40 hover:bg-secondary/40">
+                    <td className="py-2 pr-3">{c.from}</td>
+                    <td className="py-2 pr-3">{c.to}</td>
+                    <td className="py-2 pr-3 text-muted-foreground">{c.kind}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{c.weight ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {d.alignment.length > 0 && (
         <div>

@@ -386,10 +386,34 @@ export const getOperatorGnn = createServerFn({ method: "GET" })
     }>(
       data.operator
         ? `SELECT * FROM operator_gnn_embeddings WHERE operator_name ILIKE $1 ORDER BY surveillance_index DESC NULLS LAST LIMIT 20`
-        : `SELECT * FROM operator_gnn_embeddings ORDER BY surveillance_index DESC NULLS LAST LIMIT 50`,
+        : `SELECT * FROM operator_gnn_embeddings ORDER BY surveillance_index DESC NULLS LAST LIMIT 200`,
       data.operator ? [`%${data.operator}%`] : [],
     );
-    return rows;
+
+    const canonical = (name: string) =>
+      name.toUpperCase().startsWith("KERN COUNTY SHERIFF") ? "KERN COUNTY SHERIFF" : name;
+
+    const merged = new Map<string, (typeof rows)[number]>();
+    for (const r of rows) {
+      const key = canonical(r.operator_name);
+      const prev = merged.get(key);
+      if (!prev) {
+        merged.set(key, { ...r, operator_name: key });
+        continue;
+      }
+      prev.aircraft_count = (prev.aircraft_count ?? 0) + (r.aircraft_count ?? 0);
+      if (!prev.updated_at || (r.updated_at && new Date(r.updated_at) > new Date(prev.updated_at))) {
+        prev.surveillance_index = r.surveillance_index;
+        prev.coordination_index = r.coordination_index;
+        prev.community_id = r.community_id;
+        prev.community_label = r.community_label;
+        prev.updated_at = r.updated_at;
+      }
+    }
+
+    return [...merged.values()]
+      .sort((a, b) => (b.surveillance_index ?? -1) - (a.surveillance_index ?? -1))
+      .slice(0, 50);
   });
 
 // ============================================================
